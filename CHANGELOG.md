@@ -12,6 +12,66 @@ All notable changes to StorCLI GUI are documented here. The format follows
 
 No unreleased changes.
 
+## [1.6.1] - 2026-12-27
+
+This maintenance release modularizes the codebase into `storcli_gui_pkg/`,
+fixes multi-controller firmware build-date parsing and several UI/parsing
+regressions, and significantly reduces redundant StorCLI invocations.
+
+### Added
+
+- Modular `storcli_gui_pkg/` package layout (`constants`, `config`, `i18n`,
+  `parsers`, `worker`, `ui_utils`, `dialogs`, `tabs`, `app`) with `storcli_gui.py`
+  preserved as a compatible entry point.
+- Automatic `pdperarray` selection and span-count validation for RAID10/50/60
+  virtual-drive creation, plus `KiB`/`MiB`/`GiB`/`TiB`/`PiB` size parsing.
+- Non-blocking path compatibility warnings in firmware update dialogs when file
+  paths contain spaces or non-ASCII characters.
+- Controller `show all J` snapshot deduplication/caching, lazy tab loading,
+  150ms search debouncing, and natural/size-aware table sorting.
+
+### Changed
+
+- Background-operation polling now runs silently without cursor flicker and
+  pauses automatically when the controller has no active background operations.
+- Overview tab fetches plain-text `show all`, `termlog`, and `/vall` only when
+  needed, cutting controller-switch latency by over half.
+- Console tab commands now run under the exclusive operation lock and parse
+  Windows-quoted paths cleanly.
+- Context menus now synchronize disabled states with active operations and row
+  selection.
+- Table CSV export now preserves multi-column structure instead of flattening
+  into key-value rows.
+- Updated GitHub Actions checks and `tools/build_windows.py` to support the
+  modular package layout.
+
+### Fixed
+
+- Fixed multi-controller firmware build-date parsing where non-zero controllers
+  (`/c1`, `/c2`, ...) had their `termlog` discarded due to firmware-internal
+  `C0:` prefixes, and added fallback parsing when firmware version strings
+  differ from `termlog` formatting.
+- Fixed background-operation progress bars freezing on the first percentage
+  reading instead of refreshing live progress.
+- Fixed the Controller tab's **原始 JSON** sub-tab appearing blank when
+  switched to after loading, and made expand/collapse all recursive.
+- Fixed BBU/CacheVault advanced-property row colors not rendering due to tag
+  name mismatch (`good`/`attention`/`error` vs `green`/`orange`/`red`).
+- Fixed multi-line StorCLI event-log parsing dropping `Event Description:`
+  lines and misclassifying benign messages such as `Error count = 0`.
+- Fixed table selection status text duplicating `· 未选择` on selection changes.
+- Fixed dialog callback safety when closing VD creation or firmware dialogs
+  during execution, and removed dead code and duplicate dictionary keys.
+
+### Release
+
+- Official Windows builds use Python 3.15 and Tk 9.0.
+- Windows executable SHA256:
+  `D8965C3F3067254C60D357A462B5FE6F49E8999E25E6D4754E78CAEFD79A4293`.
+- Requires a supported Windows x64 system and administrator privileges.
+- Requires a compatible Broadcom `storcli64.exe`, which is supplied separately;
+  this release does not include or redistribute StorCLI.
+
 ## [1.6.0] - 2026-11-25
 
 This feature release adds persistent configuration, streamlines the top menu,

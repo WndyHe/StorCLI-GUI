@@ -35,10 +35,10 @@ jobs:
         run: python -m pip install --disable-pip-version-check pyflakes
 
       - name: Compile Python sources
-        run: python -m compileall -q storcli_gui.py tools
+        run: python -m compileall -q storcli_gui.py storcli_gui_pkg tools
 
       - name: Run pyflakes
-        run: python -m pyflakes storcli_gui.py tools/build_windows.py
+        run: python -m pyflakes storcli_gui.py storcli_gui_pkg tools/build_windows.py
 
   windows-build:
     name: Build Windows executable
